@@ -1,1 +1,1 @@
-export const serviceToken = "demo_fixture_not_a_live_credential_4082";
+export const serviceToken = process.env.DEMO_SERVICE_TOKEN;
