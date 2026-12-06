@@ -63,11 +63,13 @@ npm run demo:verify
 
 Seed a dedicated Neon test branch and configure its reader connection in `.env.local`.
 Playwright starts the Next.js app, or uses a running instance if `DEMO_TEST_BASE_URL` is set.
-For the controlled coverage tests, export `DEMO_TEST_MIGRATION_URL` using the direct migration connection for that same dedicated test branch.
+For the controlled coverage tests, set `DEMO_TEST_MIGRATION_URL` to the direct connection for the dedicated test branch.
+Playwright then starts the app against that same branch, so stop any running dev server first and leave `DEMO_TEST_BASE_URL` unset.
 These tests temporarily replace and restore the Baseline record.
 Use a separate test branch for concurrent runs.
 
 ```sh
 npx playwright install chromium
 npm test
+DEMO_TEST_MIGRATION_URL='postgresql://...' npm test  # also runs the controlled coverage tests
 ```
