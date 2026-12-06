@@ -71,17 +71,18 @@ export function CredentialWalkthrough() {
               group.className = "walkthrough-answers";
               group.setAttribute("role", "group");
               group.setAttribute("aria-label", "Choose what to do first");
-              for (const option of answers) {
+              const buttons = answers.map((option) => {
                 const button = text("button", option.label, "walkthrough-answer") as HTMLButtonElement;
                 button.type = "button";
                 button.addEventListener("click", () => {
                   answer = option.id;
                   instance.moveNext();
                 });
-                group.append(button);
-              }
+                return button;
+              });
+              group.append(...buttons);
               popover.description.append(group);
-              setTimeout(() => group.querySelector("button")?.focus(), 0);
+              setTimeout(() => buttons[0].focus(), 0);
             },
           },
         },

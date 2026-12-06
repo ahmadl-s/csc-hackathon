@@ -39,6 +39,8 @@ test("choosing deletion still gets feedback and the runtime example", async ({ p
   await expect(popover(page).getByText(/revoke or rotate it with the provider first/)).toBeVisible();
   await popover(page).getByRole("button", { name: "Next" }).click();
   await expect(popover(page).locator("pre")).toContainText("process.env.SERVICE_TOKEN");
+  await popover(page).getByRole("button", { name: "Close" }).click();
+  await expectEvidenceVisible(page);
 });
 
 test("a keyboard user can start, answer, advance, exit, and replay", async ({ page }) => {
