@@ -34,7 +34,7 @@ test("the possible credential is masked, tied to the pinned source, and readable
     "href",
     `https://github.com/${repository}/blob/${pins.baseline}/demo-repository/src/config.ts#L1`,
   );
-  const advice = page.getByRole("region", { name: "How to respond" });
+  const advice = page.getByRole("region", { name: "How to respond", exact: true });
   for (const label of ["Impact", "Next action", "Uncertainty"]) {
     await expect(advice.getByText(label, { exact: true })).toBeVisible();
   }
@@ -74,6 +74,7 @@ test("the npm advisory traces to its resolved version, lockfile entry and adviso
   for (const label of ["Impact", "Next action", "Uncertainty"]) {
     await expect(advice.getByText(label, { exact: true })).toBeVisible();
   }
+  await expect(advice.getByText(/prototype pollution \(CVE-2021-44906\)/)).toBeVisible();
   await expect(advice.getByText(/Application code usage has not been established/)).toBeVisible();
 });
 

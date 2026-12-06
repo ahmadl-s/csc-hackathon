@@ -17,7 +17,7 @@ async function openQuestion(page: Page) {
 async function expectEvidenceVisible(page: Page) {
   await expect(popover(page)).toHaveCount(0);
   await expect(page.getByRole("region", { name: "Finding evidence" }).getByText(maskedExcerpt)).toBeVisible();
-  await expect(page.getByRole("region", { name: "How to respond" }).getByText(/revoke or rotate it with its provider first/)).toBeVisible();
+  await expect(page.getByRole("region", { name: "How to respond", exact: true }).getByText(/revoke or rotate it with its provider first/)).toBeVisible();
 }
 
 test("choosing revocation explains why it comes first and shows runtime loading", async ({ page }) => {

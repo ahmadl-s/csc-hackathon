@@ -86,11 +86,11 @@ export function AdvisoryReview({ scan }: { scan: RecordedScan }) {
           <FrameHeader><FrameTitle as="h2" id="advisory-response-title">How to respond to the advisory</FrameTitle></FrameHeader>
           <FramePanel>
             <dl className="explanation">
-              <div><dt>Impact</dt><dd>The lockfile resolves a package version the advisory lists as affected. Whether that matters depends on whether your code reaches the vulnerable behaviour.</dd></div>
+              <div><dt>Impact</dt><dd>The lockfile resolves a minimist version affected by prototype pollution (CVE-2021-44906). If an attacker controls the arguments minimist parses, they could add properties to <code>Object.prototype</code> and change how other code in the process behaves.</dd></div>
               <div><dt>Next action</dt><dd>{scan.advisories.some((advisory) => advisory.fixedVersion)
                 ? "Update each affected package to its patched version, regenerate the lockfile, and rerun the check."
                 : "The recorded evidence names no patched version. Check the advisory link for fix guidance before changing the lockfile."}</dd></div>
-              <div><dt>Uncertainty</dt><dd>The check reads the lockfile only. Application code usage has not been established, so actual exposure is unconfirmed.</dd></div>
+              <div><dt>Uncertainty</dt><dd>The check reads the lockfile only. Application code usage has not been established, so actual exposure is unconfirmed. It depends on whether code passes untrusted input to minimist.</dd></div>
             </dl>
           </FramePanel>
         </Frame>
