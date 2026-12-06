@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import pg from "pg";
-import pins from "../db/fixtures/pins.json";
+import pins from "../db/fixtures/pins.json" with { type: "json" };
 
 const repository = `${pins.owner}/${pins.repository}`;
 const baselinePath = `/demo/${repository}/${pins.baseline}`;
@@ -124,6 +124,12 @@ async function withBaselineRecord(
   const client = new pg.Client({ connectionString, connectionTimeoutMillis: 10_000 });
   try {
     await client.connect();
+    const lock = await client.query<{ acquired: boolean }>(
+      "SELECT pg_try_advisory_lock(hashtext('recorded_demo_seed')) AS acquired",
+    );
+    if (!lock.rows[0].acquired) {
+      throw new Error("Another seed or coverage test is using this test branch.");
+    }
     const { rows } = await client.query(
       "SELECT record FROM recorded_demo_scans WHERE repository = $1 AND commit_sha = $2",
       [repository, pins.baseline],

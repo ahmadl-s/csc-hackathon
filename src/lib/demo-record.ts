@@ -1,6 +1,10 @@
 import { z } from "zod";
 
-export const maskedCredentialExcerpt = 'export const serviceToken = "[REDACTED]";';
+import pins from "../../db/fixtures/pins.json" with { type: "json" };
+
+const repository = `${pins.owner}/${pins.repository}`;
+const credentialEvidence = pins.credential;
+const npmEvidence = pins.advisory;
 
 const sha = z.string().regex(/^[0-9a-f]{40}$/);
 const sha256 = z.string().regex(/^[0-9a-f]{64}$/);
@@ -12,19 +16,18 @@ const outcome = z.discriminatedUnion("status", [
   }),
 ]);
 
-const scannerVersion = z.string().regex(/^\d+\.\d+\.\d+$/);
-const gitleaks = z.strictObject({
-  scanner: z.literal("Gitleaks"),
-  version: scannerVersion,
-  rulesSha256: sha256,
-  coverage: z.literal("Files tracked in the prepared commit snapshot"),
-});
-const osv = z.strictObject({
-  scanner: z.literal("OSV-Scanner"),
-  version: scannerVersion,
-  rulesSha256: sha256,
-  coverage: z.literal("Resolved npm packages in the repository-root package-lock.json"),
-  advisorySnapshot: z.string().regex(/^GHSA-xvch-5gv4-984h:sha256:[0-9a-f]{64}$/),
+function scannerMetadata(check: { scanner: string; version: string; coverage: string }) {
+  return z.strictObject({
+    scanner: z.literal(check.scanner),
+    version: z.literal(check.version),
+    rulesSha256: sha256,
+    coverage: z.literal(check.coverage),
+  });
+}
+
+const gitleaks = scannerMetadata(pins.checks.committedSecrets);
+const osv = scannerMetadata(pins.checks.npmAdvisories).extend({
+  advisorySnapshot: z.templateLiteral([npmEvidence.advisory, ":sha256:", sha256]),
 });
 
 function checkSchema<T extends z.ZodRawShape>(metadata: z.ZodObject<T>) {
@@ -35,24 +38,24 @@ function checkSchema<T extends z.ZodRawShape>(metadata: z.ZodObject<T>) {
 }
 
 const credential = z.strictObject({
-  id: z.literal("credential:demo-service-token:service-token"),
-  rule: z.literal("demo-service-token"),
-  path: z.literal("src/config.ts"),
+  id: z.literal(credentialEvidence.id),
+  rule: z.literal(credentialEvidence.rule),
+  path: z.literal(credentialEvidence.path),
   line: z.number().int().positive(),
-  excerpt: z.literal(maskedCredentialExcerpt),
+  excerpt: z.literal(credentialEvidence.excerpt),
 });
 
 const advisory = z.strictObject({
-  id: z.literal("npm:minimist:GHSA-xvch-5gv4-984h"),
-  package: z.literal("minimist"),
-  advisory: z.literal("GHSA-xvch-5gv4-984h"),
-  aliases: z.tuple([z.literal("CVE-2021-44906")]),
-  fixedVersion: z.literal("1.2.6"),
+  id: z.literal(npmEvidence.id),
+  package: z.literal(npmEvidence.package),
+  advisory: z.literal(npmEvidence.advisory),
+  aliases: z.tuple([z.literal(npmEvidence.alias)]),
+  fixedVersion: z.literal(npmEvidence.fixedVersion),
   resolved: z.array(z.strictObject({
-    version: z.literal("1.2.5"),
-    path: z.literal("package-lock.json"),
-    entry: z.literal("node_modules/minimist"),
-    dependencyChain: z.tuple([z.literal("signal-demo-fixture"), z.literal("minimist")]),
+    version: z.literal(npmEvidence.version),
+    path: z.literal(npmEvidence.lockfile),
+    entry: z.literal(`node_modules/${npmEvidence.package}`),
+    dependencyChain: z.tuple([z.literal(npmEvidence.fixturePackage), z.literal(npmEvidence.package)]),
   })).length(1),
 });
 
@@ -71,14 +74,14 @@ export const scanSchema = z.strictObject({
 );
 
 export const demoSeedSchema = z.strictObject({
-  repository: z.literal("ahmadl-s/csc-hackathon"),
+  repository: z.literal(repository),
   scans: z.tuple([scanSchema, scanSchema]),
   redactedDiff: z.strictObject({
     from: sha,
     to: sha,
-    path: z.literal("src/config.ts"),
-    removed: z.literal(maskedCredentialExcerpt),
-    added: z.literal("export const serviceToken = process.env.DEMO_SERVICE_TOKEN;"),
+    path: z.literal(credentialEvidence.path),
+    removed: z.literal(credentialEvidence.excerpt),
+    added: z.literal(credentialEvidence.fixedSource),
   }),
 });
 

@@ -28,7 +28,7 @@ const client = new pg.Client({ connectionString, connectionTimeoutMillis: 10_000
 try {
   await client.connect();
   await client.query("BEGIN");
-  await client.query("SELECT pg_advisory_xact_lock(802430180)");
+  await client.query("SELECT pg_advisory_xact_lock(hashtext('recorded_demo_seed'))");
   await client.query(`
     CREATE TABLE IF NOT EXISTS recorded_demo_migrations (
       version text PRIMARY KEY,

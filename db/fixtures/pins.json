@@ -3,5 +3,34 @@
   "repository": "csc-hackathon",
   "directory": "demo-repository",
   "baseline": "047a0f1f626d28a53670da3c051a3d46b9cd0147",
-  "compared": "cf7bd1b82b82cfaf09b48fd970447cfe8c87f089"
+  "compared": "cf7bd1b82b82cfaf09b48fd970447cfe8c87f089",
+  "credential": {
+    "id": "credential:demo-service-token:service-token",
+    "rule": "demo-service-token",
+    "path": "src/config.ts",
+    "excerpt": "export const serviceToken = \"[REDACTED]\";",
+    "fixedSource": "export const serviceToken = process.env.DEMO_SERVICE_TOKEN;"
+  },
+  "advisory": {
+    "id": "npm:minimist:GHSA-xvch-5gv4-984h",
+    "advisory": "GHSA-xvch-5gv4-984h",
+    "alias": "CVE-2021-44906",
+    "package": "minimist",
+    "version": "1.2.5",
+    "fixedVersion": "1.2.6",
+    "fixturePackage": "signal-demo-fixture",
+    "lockfile": "package-lock.json"
+  },
+  "checks": {
+    "committedSecrets": {
+      "scanner": "Gitleaks",
+      "version": "8.30.1",
+      "coverage": "Files tracked in the prepared commit snapshot"
+    },
+    "npmAdvisories": {
+      "scanner": "OSV-Scanner",
+      "version": "2.7.1",
+      "coverage": "Resolved npm packages in the repository-root package-lock.json"
+    }
+  }
 }

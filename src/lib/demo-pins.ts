@@ -1,4 +1,4 @@
-import pins from "../../db/fixtures/pins.json";
+import pins from "../../db/fixtures/pins.json" with { type: "json" };
 
 export const demoRepository = `${pins.owner}/${pins.repository}`;
 export const demoRepositoryUrl = `https://github.com/${demoRepository}`;

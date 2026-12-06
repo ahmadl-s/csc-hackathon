@@ -12,15 +12,14 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "db" / "fixtures"
 PINS = json.loads((FIXTURES / "pins.json").read_text())
-ADVISORY = "GHSA-xvch-5gv4-984h"
-CREDENTIAL_PATH = "src/config.ts"
-MASKED = 'export const serviceToken = "[REDACTED]";'
-RUNTIME = "export const serviceToken = process.env.DEMO_SERVICE_TOKEN;"
-GITLEAKS_VERSION = "8.30.1"
-OSV_VERSION = "2.7.1"
+CREDENTIAL = PINS["credential"]
+ADVISORY = PINS["advisory"]
+CHECKS = PINS["checks"]
+GITLEAKS_VERSION = CHECKS["committedSecrets"]["version"]
+OSV_VERSION = CHECKS["npmAdvisories"]["version"]
 GITLEAKS_RULES = FIXTURES / "gitleaks.toml"
 OSV_RULES = FIXTURES / "osv-scanner.toml"
-ADVISORY_FILE = FIXTURES / f"{ADVISORY}.json"
+ADVISORY_FILE = FIXTURES / f"{ADVISORY['advisory']}.json"
 
 
 def run(args, *, statuses=(0,), env=None, cwd=ROOT):
@@ -59,51 +58,52 @@ def scan_snapshot(role, directory, cache):
     credentials = []
     if baseline:
         hit = hits[0]
-        require(hit["RuleID"] == "demo-service-token" and hit["File"] == CREDENTIAL_PATH,
+        require(hit["RuleID"] == CREDENTIAL["rule"] and hit["File"] == CREDENTIAL["path"],
                 "Unexpected credential rule or file")
         require(hit["Secret"] == "REDACTED" and hit["Match"] == 'serviceToken = "REDACTED"',
                 "Gitleaks report did not match the expected redacted fixture")
         require(hit["StartLine"] == hit["EndLine"], "Unexpected multiline credential")
         credentials.append({
-            "id": "credential:demo-service-token:service-token",
+            "id": CREDENTIAL["id"],
             "rule": hit["RuleID"],
-            "path": CREDENTIAL_PATH,
+            "path": hit["File"],
             "line": hit["StartLine"],
-            "excerpt": MASKED,
+            "excerpt": CREDENTIAL["excerpt"],
         })
     else:
-        require((directory / CREDENTIAL_PATH).read_text().rstrip("\n") == RUNTIME,
+        require((directory / CREDENTIAL["path"]).read_text().rstrip("\n") == CREDENTIAL["fixedSource"],
                 "Fix source no longer matches the approved evidence")
 
     _, output = run([
         "osv-scanner", "scan", "source", "--offline", "--config", str(OSV_RULES),
-        "--format", "json", "--all-packages", "--lockfile", "package-lock.json",
+        "--format", "json", "--all-packages", "--lockfile", ADVISORY["lockfile"],
     ], statuses=(1,), cwd=directory, env={
         **os.environ, "OSV_SCANNER_LOCAL_DB_CACHE_DIRECTORY": str(cache),
     })
     result, = json.loads(output)["results"]
     require(result["source"]["type"] == "lockfile" and
-            Path(result["source"]["path"]).resolve() == (directory / "package-lock.json").resolve(),
+            Path(result["source"]["path"]).resolve() == (directory / ADVISORY["lockfile"]).resolve(),
             "OSV-Scanner did not scan the root package-lock.json")
     match, = result["packages"]
     package = match["package"]
     advisory, = match["vulnerabilities"]
     group, = match["groups"]
-    require(package["ecosystem"] == "npm" and package["name"] == "minimist"
-            and package["version"] == "1.2.5" and advisory["id"] == ADVISORY,
+    require(package["ecosystem"] == "npm" and package["name"] == ADVISORY["package"]
+            and package["version"] == ADVISORY["version"] and advisory["id"] == ADVISORY["advisory"],
             "Unexpected npm package, version or advisory")
-    require(sorted(group["aliases"]) == ["CVE-2021-44906", ADVISORY],
+    require(sorted(group["aliases"]) == sorted([ADVISORY["alias"], ADVISORY["advisory"]]),
             "Unexpected advisory aliases")
     affected, = [
         entry for entry in advisory["affected"]
-        if entry["package"] == {"ecosystem": "npm", "name": "minimist"}
-        and any({"introduced": "1.0.0"} in item["events"] for item in entry["ranges"])
+        if entry["package"] == {"ecosystem": "npm", "name": ADVISORY["package"]}
+        and any({"fixed": ADVISORY["fixedVersion"]} in item["events"] for item in entry["ranges"])
     ]
     fixed, = [event["fixed"] for item in affected["ranges"] for event in item["events"] if "fixed" in event]
-    lockfile = json.loads((directory / "package-lock.json").read_text())
-    key = "node_modules/minimist"
-    require(lockfile["packages"][key]["version"] == package["version"] and
-            lockfile["packages"][""]["dependencies"]["minimist"] == package["version"],
+    lockfile = json.loads((directory / ADVISORY["lockfile"]).read_text())
+    key = f"node_modules/{package['name']}"
+    require(lockfile["name"] == ADVISORY["fixturePackage"] and
+            lockfile["packages"][key]["version"] == package["version"] and
+            lockfile["packages"][""]["dependencies"][package["name"]] == package["version"],
             "Unexpected direct dependency in the prepared lockfile")
     return {
         "sha": sha,
@@ -111,30 +111,26 @@ def scan_snapshot(role, directory, cache):
         "checks": {
             "committedSecrets": {
                 "status": "Complete",
-                "scanner": "Gitleaks",
-                "version": GITLEAKS_VERSION,
+                **CHECKS["committedSecrets"],
                 "rulesSha256": digest(GITLEAKS_RULES),
-                "coverage": "Files tracked in the prepared commit snapshot",
             },
             "npmAdvisories": {
                 "status": "Complete",
-                "scanner": "OSV-Scanner",
-                "version": OSV_VERSION,
+                **CHECKS["npmAdvisories"],
                 "rulesSha256": digest(OSV_RULES),
-                "coverage": "Resolved npm packages in the repository-root package-lock.json",
-                "advisorySnapshot": f"{ADVISORY}:sha256:{digest(ADVISORY_FILE)}",
+                "advisorySnapshot": f"{ADVISORY['advisory']}:sha256:{digest(ADVISORY_FILE)}",
             },
         },
         "credentials": credentials,
         "advisories": [{
-            "id": f"npm:minimist:{ADVISORY}",
-            "package": "minimist",
-            "advisory": ADVISORY,
+            "id": ADVISORY["id"],
+            "package": package["name"],
+            "advisory": advisory["id"],
             "aliases": advisory["aliases"],
             "fixedVersion": fixed,
             "resolved": [{
                 "version": package["version"],
-                "path": "package-lock.json",
+                "path": ADVISORY["lockfile"],
                 "entry": key,
                 "dependencyChain": [lockfile["name"], package["name"]],
             }],
@@ -168,9 +164,9 @@ def main():
         "redactedDiff": {
             "from": baseline["sha"],
             "to": compared["sha"],
-            "path": CREDENTIAL_PATH,
-            "removed": MASKED,
-            "added": RUNTIME,
+            "path": CREDENTIAL["path"],
+            "removed": CREDENTIAL["excerpt"],
+            "added": CREDENTIAL["fixedSource"],
         },
     }
     output = json.dumps(record, ensure_ascii=False, indent=2) + "\n"

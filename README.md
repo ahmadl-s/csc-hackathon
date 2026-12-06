@@ -47,9 +47,9 @@ The same two exact owner, repository, and SHA combinations are available through
 The two Git SHAs in `db/fixtures/pins.json` pin the source.
 Each commit's `demo-repository/` tree is exported as the prepared scan root.
 The fixture lockfile is historical input for the scanner and is independent of the application's dependencies.
-The two source links resolve on GitHub once the fixture commits are published.
+The commit-pinned source link resolves on GitHub once the fixture commits are published.
 
-Install Gitleaks 8.30.1 and OSV-Scanner 2.7.1 from their [Gitleaks release](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1) and [OSV-Scanner release](https://github.com/google/osv-scanner/releases/tag/v2.7.1).
+Use Python 3.12 or newer and install the pinned scanners. [Gitleaks 8.30.1](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1) · [OSV-Scanner 2.7.1](https://github.com/google/osv-scanner/releases/tag/v2.7.1)
 The Gitleaks scan uses the committed demo rule against tracked files in each snapshot.
 OSV-Scanner checks the root npm lockfile offline against a one-advisory snapshot of [GHSA-xvch-5gv4-984h](https://github.com/advisories/GHSA-xvch-5gv4-984h), pinned to Git blob `bdcd11acee7005463cbbe4fa3f90cf8f17206500` from GitHub's advisory database.
 The recording script validates scanner versions, check results, and masked evidence before producing the seed.
@@ -64,6 +64,7 @@ Seed a dedicated Neon test branch and configure its reader connection in `.env.l
 Playwright starts the Next.js app, or uses a running instance if `DEMO_TEST_BASE_URL` is set.
 For the controlled coverage tests, export `DEMO_TEST_MIGRATION_URL` using the direct migration connection for that same dedicated test branch.
 These tests temporarily replace and restore the Baseline record.
+Use a separate test branch for concurrent runs.
 
 ```sh
 npx playwright install chromium
