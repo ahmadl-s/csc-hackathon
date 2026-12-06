@@ -1,5 +1,6 @@
 import { ArrowDownRight, ArrowUpRight, GitCommitHorizontal, KeyRound, Package } from "lucide-react";
 import { Frame, FrameHeader, FramePanel, FrameTitle } from "panelui-web/frame";
+import { CredentialWalkthrough } from "@/components/credential-walkthrough";
 import { Alert } from "@/components/arc/alert/alert";
 import { Badge, type BadgeTone } from "@/components/arc/badge/badge";
 import { demoRepository, demoRepositoryUrl, sourceHref } from "@/lib/demo-pins";
@@ -52,6 +53,14 @@ export function ScanReview({ scan }: { scan: RecordedScan }) {
         </dl>
       </header>
 
+      {credential && (
+        <section aria-labelledby="practice-title" className="practice">
+          <h2 id="practice-title">Practise the response</h2>
+          <p>Walk through the evidence and decide what to do first. The evidence and recommended action stay on this page afterwards.</p>
+          <CredentialWalkthrough />
+        </section>
+      )}
+
       <section aria-labelledby="checks-title" className="checks">
         <h2 id="checks-title">Check outcomes</h2>
         <ul className="check-grid">
@@ -98,7 +107,7 @@ export function ScanReview({ scan }: { scan: RecordedScan }) {
               <div className="evidence-body">
                 <h3>Possible credential</h3>
                 <dl className="rule"><dt>Scanner rule</dt><dd><code>{credential.rule}</code></dd></dl>
-                <figure className="excerpt">
+                <figure className="excerpt" id="credential-excerpt">
                   <figcaption>Masked source excerpt</figcaption>
                   <pre><code>{credential.excerpt}</code></pre>
                 </figure>
@@ -111,7 +120,7 @@ export function ScanReview({ scan }: { scan: RecordedScan }) {
         )}
 
         {credential && (
-          <Frame render={<section />} aria-labelledby="response-title">
+          <Frame render={<section />} aria-labelledby="response-title" id="how-to-respond">
             <FrameHeader><FrameTitle as="h2" id="response-title">How to respond</FrameTitle></FrameHeader>
             <FramePanel>
               <dl className="explanation">

@@ -176,3 +176,14 @@ code, pre { font-family: var(--font-code); }
   .review { padding-top: 1.8rem; }
   .scan-meta { flex-direction: column; }
 }
+
+.practice { display: grid; gap: 0.6rem; justify-items: start; margin-bottom: 1.5rem; }
+.practice h2 { font-size: 1rem; font-weight: 700; }
+.practice p { max-width: 42rem; color: var(--muted-foreground); font-size: 0.875rem; }
+.walkthrough-popover { max-width: min(24rem, calc(100vw - 2rem)); color: var(--foreground); }
+.walkthrough-popover .driver-popover-description p + p { margin-top: 0.6rem; }
+.walkthrough-answers { display: grid; gap: 0.5rem; margin-top: 0.8rem; }
+.walkthrough-answer { padding: 0.6rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--background); text-align: left; font-weight: 600; }
+.walkthrough-answer:hover { background: var(--accent); }
+.walkthrough-answer:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.walkthrough-code { margin-top: 0.6rem; padding: 0.7rem; overflow-x: auto; background: #142b40; color: #e5f3ff; border-radius: 0.5rem; font-size: 0.78rem; }
