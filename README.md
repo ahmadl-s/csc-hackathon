@@ -21,7 +21,8 @@ npm ci
 npm run db:seed
 ```
 
-The seed applies pending SQL migrations and upserts both approved scan records and their redacted diff in a single transaction.
+The seed runs the versioned SQL migrations through Drizzle ORM, then upserts both approved scan records and their redacted diff in one transaction.
+Run `npm run db:migrate` to apply pending migrations on their own.
 Run the same command against each preview and production branch before serving traffic.
 
 Use a [Postgres role created through SQL](https://neon.com/docs/manage/roles) for the runtime connection and grant it access to the recorded demo tables.
