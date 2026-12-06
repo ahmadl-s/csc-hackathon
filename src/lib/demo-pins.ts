@@ -16,3 +16,7 @@ export function demoCommitRole({ owner, repository, sha }: DemoIdentifiers) {
 export function sourceHref(sha: string, path: string, line: number) {
   return `${demoRepositoryUrl}/blob/${sha}/${pins.directory}/${path}#L${line}`;
 }
+
+export function advisoryHref(advisory: string) {
+  return `https://github.com/advisories/${advisory}`;
+}

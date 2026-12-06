@@ -1,5 +1,6 @@
 import { ArrowDownRight, ArrowUpRight, GitCommitHorizontal, KeyRound, Package } from "lucide-react";
 import { Frame, FrameHeader, FramePanel, FrameTitle } from "panelui-web/frame";
+import { AdvisoryReview } from "@/components/advisory-review";
 import { CredentialWalkthrough } from "@/components/credential-walkthrough";
 import { Alert } from "@/components/arc/alert/alert";
 import { Badge, type BadgeTone } from "@/components/arc/badge/badge";
@@ -132,6 +133,8 @@ export function ScanReview({ scan }: { scan: RecordedScan }) {
           </Frame>
         )}
       </div>
+
+      <AdvisoryReview scan={scan} />
     </main>
   );
 }

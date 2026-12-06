@@ -54,6 +54,29 @@ test("committed-secret and npm advisory outcomes are visible independently", asy
   }
 });
 
+test("the npm advisory traces to its resolved version, lockfile entry and advisory link", async ({ page }) => {
+  await page.goto(baselinePath);
+  const findings = page.getByRole("region", { name: "npm advisory findings" });
+  await expect(findings.getByRole("link", { name: /GHSA-xvch-5gv4-984h/ })).toBeVisible();
+
+  const evidence = page.getByRole("region", { name: "Advisory evidence" });
+  await expect(evidence.getByRole("link", { name: "GHSA-xvch-5gv4-984h" })).toHaveAttribute(
+    "href", "https://github.com/advisories/GHSA-xvch-5gv4-984h",
+  );
+  await expect(evidence.getByText("CVE-2021-44906")).toBeVisible();
+  await expect(evidence.getByText("1.2.6", { exact: true })).toBeVisible();
+  const version = evidence.getByRole("listitem").filter({ hasText: "minimist@1.2.5" });
+  await expect(version.getByText("node_modules/minimist", { exact: true })).toBeVisible();
+  await expect(version.getByText("package-lock.json", { exact: true })).toBeVisible();
+  await expect(version.getByText("signal-demo-fixture → minimist", { exact: true })).toBeVisible();
+
+  const advice = page.getByRole("region", { name: "How to respond to the advisory" });
+  for (const label of ["Impact", "Next action", "Uncertainty"]) {
+    await expect(advice.getByText(label, { exact: true })).toBeVisible();
+  }
+  await expect(advice.getByText(/Application code usage has not been established/)).toBeVisible();
+});
+
 test("the public reads return only the approved evidence and both recorded results", async ({ request }) => {
   const baseline = await request.get(apiPath);
   expect(baseline.status()).toBe(200);
@@ -171,6 +194,62 @@ test.describe("controlled coverage variations on a dedicated test database", () 
       await expect(npm.getByText("Skipped", { exact: true })).toBeVisible();
       await expect(npm.getByText("Lockfile unavailable")).toBeVisible();
       await expect(page.getByText("No checks completed", { exact: true })).toBeVisible();
+    });
+  });
+
+  test("zero findings from a completed check differ from checks that did not complete", async ({ page }) => {
+    await withBaselineRecord(testDatabase!, (scan) => {
+      scan.advisories = [];
+    }, async () => {
+      await page.goto(baselinePath);
+      const npm = page.getByRole("listitem").filter({ hasText: "npm advisory check" });
+      await expect(npm.getByText("0 findings", { exact: true })).toBeVisible();
+      const findings = page.getByRole("region", { name: "npm advisory findings" });
+      await expect(findings.getByText(/completed with zero findings/)).toBeVisible();
+      await expect(page.getByText("No checks completed", { exact: true })).toHaveCount(0);
+      await expect(page.getByRole("region", { name: "Advisory evidence" })).toHaveCount(0);
+    });
+  });
+
+  test("an incomplete npm check keeps its reason beside the empty findings", async ({ page }) => {
+    await withBaselineRecord(testDatabase!, (scan) => {
+      scan.checks.npmAdvisories.status = "Skipped";
+      scan.checks.npmAdvisories.reason = "Lockfile unavailable";
+      scan.advisories = [];
+    }, async () => {
+      await page.goto(baselinePath);
+      const findings = page.getByRole("region", { name: "npm advisory findings" });
+      await expect(findings.getByText(/did not complete \(Skipped: Lockfile unavailable\)/)).toBeVisible();
+      await expect(findings.getByText(/zero findings/)).toHaveCount(0);
+      await expect(page.getByText("No checks completed", { exact: true })).toHaveCount(0);
+    });
+  });
+
+  test("workspace versions and optional evidence render, and absent evidence is omitted", async ({ page }) => {
+    await withBaselineRecord(testDatabase!, (scan) => {
+      const [advisory] = scan.advisories as { fixedVersion?: string; resolved: object[] }[];
+      delete advisory.fixedVersion;
+      advisory.resolved = [
+        { version: "1.2.5", path: "package-lock.json", entry: "node_modules/minimist" },
+        {
+          version: "1.2.0", path: "package-lock.json", entry: "packages/app/node_modules/minimist",
+          workspace: "packages/app", dependencyChain: ["app", "cli-tool", "minimist"],
+        },
+      ];
+    }, async () => {
+      await page.goto(baselinePath);
+      const evidence = page.getByRole("region", { name: "Advisory evidence" });
+      await expect(evidence.getByRole("listitem")).toHaveCount(2);
+      const root = evidence.getByRole("listitem").filter({ hasText: "minimist@1.2.5" });
+      await expect(root.getByText("Dependency chain")).toHaveCount(0);
+      await expect(root.getByText("Workspace")).toHaveCount(0);
+      const workspace = evidence.getByRole("listitem").filter({ hasText: "minimist@1.2.0" });
+      await expect(workspace.getByText("packages/app", { exact: true })).toBeVisible();
+      await expect(workspace.getByText("packages/app/node_modules/minimist", { exact: true })).toBeVisible();
+      await expect(workspace.getByText("app → cli-tool → minimist", { exact: true })).toBeVisible();
+      await expect(evidence.getByText("Patched version")).toHaveCount(0);
+      await expect(page.getByRole("region", { name: "How to respond to the advisory" })
+        .getByText(/names no patched version/)).toBeVisible();
     });
   });
 

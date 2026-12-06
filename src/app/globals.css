@@ -161,6 +161,13 @@ code, pre { font-family: var(--font-code); }
 .explanation dt { font-size: 0.875rem; font-weight: 720; }
 .explanation dd { margin-top: 0.2rem; color: var(--muted-foreground); line-height: 1.48; font-size: 0.875rem; }
 .explanation > div + div { padding-top: 0.75rem; border-top: 1px solid var(--border); }
+.finding-list, .resolved-list { padding: 0; list-style: none; }
+.resolved-heading { margin-top: 1rem; font-size: 0.875rem; font-weight: 700; }
+.resolved-version { margin-top: 0.6rem; padding: 0.65rem 0.75rem; border: 1px solid var(--border); border-radius: 0.5rem; }
+.resolved-version h4 { margin-bottom: 0.35rem; font-size: 0.9rem; overflow-wrap: anywhere; }
+.rule div { display: flex; flex-wrap: wrap; gap: 0.3rem 0.5rem; }
+.rule dd, .rule code { overflow-wrap: anywhere; }
+.review-grid + .review-grid { margin-top: 1rem; }
 .missing-page { padding-block: 4rem; }
 .missing-page p { margin-block: 1rem; color: var(--muted-foreground); }
 

@@ -45,18 +45,22 @@ const credential = z.strictObject({
   excerpt: z.literal(credentialEvidence.excerpt),
 });
 
+const packageName = z.string().regex(/^(?:@[a-z0-9._~-]+\/)?[a-z0-9._~-]+$/);
+const packageVersion = z.string().regex(/^[0-9A-Za-z.+-]{1,64}$/);
+
 const advisory = z.strictObject({
-  id: z.literal(npmEvidence.id),
-  package: z.literal(npmEvidence.package),
-  advisory: z.literal(npmEvidence.advisory),
-  aliases: z.tuple([z.literal(npmEvidence.alias)]),
-  fixedVersion: z.literal(npmEvidence.fixedVersion),
+  id: z.string().min(1).max(200),
+  package: packageName,
+  advisory: z.string().regex(/^GHSA(?:-[23456789cfghjmpqrvwx]{4}){3}$/),
+  aliases: z.array(z.string().regex(/^[A-Z0-9-]{1,64}$/)),
+  fixedVersion: packageVersion.optional(),
   resolved: z.array(z.strictObject({
-    version: z.literal(npmEvidence.version),
+    version: packageVersion,
     path: z.literal(npmEvidence.lockfile),
-    entry: z.literal(`node_modules/${npmEvidence.package}`),
-    dependencyChain: z.tuple([z.literal(npmEvidence.fixturePackage), z.literal(npmEvidence.package)]),
-  })).length(1),
+    entry: z.string().regex(/^(?:[A-Za-z0-9._~@/-]+\/)?node_modules\/[A-Za-z0-9._~@/-]+$/).max(300),
+    workspace: z.string().regex(/^[A-Za-z0-9._~@/-]{1,200}$/).optional(),
+    dependencyChain: z.array(packageName).min(1).max(20).optional(),
+  })).min(1),
 });
 
 export const scanSchema = z.strictObject({
@@ -67,7 +71,7 @@ export const scanSchema = z.strictObject({
     npmAdvisories: checkSchema(osv),
   }),
   credentials: z.array(credential).max(1),
-  advisories: z.array(advisory).max(1),
+  advisories: z.array(advisory),
 }).refine((scan) =>
   (scan.checks.committedSecrets.status === "Complete" || scan.credentials.length === 0) &&
   (scan.checks.npmAdvisories.status === "Complete" || scan.advisories.length === 0)
