@@ -1,0 +1,108 @@
+{
+  "repository": "ahmadl-s/csc-hackathon",
+  "scans": [
+    {
+      "sha": "047a0f1f626d28a53670da3c051a3d46b9cd0147",
+      "role": "baseline",
+      "checks": {
+        "committedSecrets": {
+          "status": "Complete",
+          "scanner": "Gitleaks",
+          "version": "8.30.1",
+          "rulesSha256": "a8fb5258162b4ebb2ae98d99844c723cd72d3a88ddb77bd4b665ad6ad732a82b",
+          "coverage": "Files tracked in the prepared commit snapshot"
+        },
+        "npmAdvisories": {
+          "status": "Complete",
+          "scanner": "OSV-Scanner",
+          "version": "2.7.1",
+          "rulesSha256": "b126ee5d80209a3510c9fa43ad860573da0b6bb48e914c1a7a29b5c6d17dfd5d",
+          "coverage": "Resolved npm packages in the repository-root package-lock.json",
+          "advisorySnapshot": "GHSA-xvch-5gv4-984h:sha256:977257a5fb4528d45b9f4085266f2c09354b591c8cd6265c9d58f9520341815c"
+        }
+      },
+      "credentials": [
+        {
+          "id": "credential:demo-service-token:service-token",
+          "rule": "demo-service-token",
+          "path": "src/config.ts",
+          "line": 1,
+          "excerpt": "export const serviceToken = \"[REDACTED]\";"
+        }
+      ],
+      "advisories": [
+        {
+          "id": "npm:minimist:GHSA-xvch-5gv4-984h",
+          "package": "minimist",
+          "advisory": "GHSA-xvch-5gv4-984h",
+          "aliases": [
+            "CVE-2021-44906"
+          ],
+          "fixedVersion": "1.2.6",
+          "resolved": [
+            {
+              "version": "1.2.5",
+              "path": "package-lock.json",
+              "entry": "node_modules/minimist",
+              "dependencyChain": [
+                "signal-demo-fixture",
+                "minimist"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sha": "cf7bd1b82b82cfaf09b48fd970447cfe8c87f089",
+      "role": "compared",
+      "checks": {
+        "committedSecrets": {
+          "status": "Complete",
+          "scanner": "Gitleaks",
+          "version": "8.30.1",
+          "rulesSha256": "a8fb5258162b4ebb2ae98d99844c723cd72d3a88ddb77bd4b665ad6ad732a82b",
+          "coverage": "Files tracked in the prepared commit snapshot"
+        },
+        "npmAdvisories": {
+          "status": "Complete",
+          "scanner": "OSV-Scanner",
+          "version": "2.7.1",
+          "rulesSha256": "b126ee5d80209a3510c9fa43ad860573da0b6bb48e914c1a7a29b5c6d17dfd5d",
+          "coverage": "Resolved npm packages in the repository-root package-lock.json",
+          "advisorySnapshot": "GHSA-xvch-5gv4-984h:sha256:977257a5fb4528d45b9f4085266f2c09354b591c8cd6265c9d58f9520341815c"
+        }
+      },
+      "credentials": [],
+      "advisories": [
+        {
+          "id": "npm:minimist:GHSA-xvch-5gv4-984h",
+          "package": "minimist",
+          "advisory": "GHSA-xvch-5gv4-984h",
+          "aliases": [
+            "CVE-2021-44906"
+          ],
+          "fixedVersion": "1.2.6",
+          "resolved": [
+            {
+              "version": "1.2.5",
+              "path": "package-lock.json",
+              "entry": "node_modules/minimist",
+              "dependencyChain": [
+                "signal-demo-fixture",
+                "minimist"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "redactedDiff": {
+    "from": "047a0f1f626d28a53670da3c051a3d46b9cd0147",
+    "to": "cf7bd1b82b82cfaf09b48fd970447cfe8c87f089",
+    "path": "src/config.ts",
+    "removed": "export const serviceToken = \"[REDACTED]\";",
+    "added": "export const serviceToken = process.env.DEMO_SERVICE_TOKEN;"
+  }
+}

@@ -1,0 +1,7 @@
+title = "Signal in the Noise demo rules"
+
+[[rules]]
+id = "demo-service-token"
+description = "An inline service token in the demo fixture"
+regex = '''serviceToken\s*=\s*"(demo_fixture_[a-z0-9_]+)"'''
+secretGroup = 1
