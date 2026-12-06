@@ -1,9 +1,9 @@
-import { AudioLines } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 
 export function Brand({ homeLink = false }: { homeLink?: boolean }) {
   const wordmark = <>
-    <span className="brand-mark"><AudioLines aria-hidden="true" size={20} /></span>
+    <Image src="/signal-in-the-noise.svg" alt="" width={34} height={34} className="brand-mark" />
     <span>Signal in the Noise</span>
   </>;
 

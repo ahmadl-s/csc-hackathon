@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-labelledby="logo-title">
+  <title id="logo-title">Signal in the Noise</title>
+  <rect width="32" height="32" rx="8" fill="#172B40"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M7 9h5m9 0h4M7 23h3m10 0h5" stroke="#7396B9" stroke-width="2"/>
+    <path d="M7 16h5l3.5-5 3.5 10 3.5-5H25" stroke="#A3DFFF" stroke-width="2.5" stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -67,15 +67,7 @@ code, pre { font-family: var(--font-code); }
 .site-header { border-bottom: 1px solid var(--border); background: var(--card); }
 .site-header .page-width { display: flex; align-items: center; min-height: 4.125rem; }
 .brand { display: inline-flex; align-items: center; gap: 0.7rem; font-weight: 720; letter-spacing: -0.025em; }
-.brand-mark {
-  display: grid;
-  place-items: center;
-  width: 2.125rem;
-  height: 2.125rem;
-  border-radius: 0.5rem;
-  background: #203b56;
-  color: #ecf6ff;
-}
+.brand-mark { flex: none; }
 
 .landing {
   display: grid;

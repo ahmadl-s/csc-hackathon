@@ -31,7 +31,8 @@ if (!databaseUrl || databaseUrl.hostname.split(".")[0].endsWith("-pooler")) {
 }
 
 const seed = process.argv.includes("--seed") ? await readSeed() : undefined;
-const client = new pg.Client({ connectionString, connectionTimeoutMillis: 10_000 });
+const connectionTimeoutMillis = 10_000;
+const client = new pg.Client({ connectionString, connectionTimeoutMillis });
 const db = drizzle(client);
 let step = "connect to Postgres";
 try {
@@ -69,7 +70,14 @@ try {
 } catch (error) {
   const cause = error instanceof Error && error.cause ? error.cause : error;
   const code = cause && typeof cause === "object" && "code" in cause ? cause.code : undefined;
-  const status = typeof code === "string" && /^[A-Z0-9_]+$/.test(code) ? ` (${code})` : "";
+  let status = typeof code === "string" && /^[A-Z0-9_]+$/.test(code) ? ` (${code})` : "";
+  if (step === "connect to Postgres" && cause instanceof Error) {
+    if (cause.message === "timeout expired") {
+      status = ` (connection timed out after ${connectionTimeoutMillis / 1000} seconds)`;
+    } else if (cause.message === "Connection terminated unexpectedly") {
+      status = " (server closed the connection during startup)";
+    }
+  }
   console.error(`Could not ${step}${status}.`);
   process.exitCode = 1;
 } finally {
