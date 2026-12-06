@@ -194,6 +194,8 @@ test.describe("controlled coverage variations on a dedicated test database", () 
       await expect(npm.getByText("Skipped", { exact: true })).toBeVisible();
       await expect(npm.getByText("Lockfile unavailable")).toBeVisible();
       await expect(page.getByText("No checks completed", { exact: true })).toBeVisible();
+      await expect(page.getByRole("region", { name: "npm advisory findings" })
+        .getByText(/did not complete \(Skipped: Lockfile unavailable\)/)).toBeVisible();
     });
   });
 
@@ -213,13 +215,15 @@ test.describe("controlled coverage variations on a dedicated test database", () 
 
   test("an incomplete npm check keeps its reason beside the empty findings", async ({ page }) => {
     await withBaselineRecord(testDatabase!, (scan) => {
-      scan.checks.npmAdvisories.status = "Skipped";
-      scan.checks.npmAdvisories.reason = "Lockfile unavailable";
+      scan.checks.npmAdvisories.status = "Failed";
+      scan.checks.npmAdvisories.reason = "Scanner could not complete";
       scan.advisories = [];
     }, async () => {
       await page.goto(baselinePath);
+      const npm = page.getByRole("listitem").filter({ hasText: "npm advisory check" });
+      await expect(npm.getByText("Scanner could not complete")).toBeVisible();
       const findings = page.getByRole("region", { name: "npm advisory findings" });
-      await expect(findings.getByText(/did not complete \(Skipped: Lockfile unavailable\)/)).toBeVisible();
+      await expect(findings.getByText(/did not complete \(Failed: Scanner could not complete\)/)).toBeVisible();
       await expect(findings.getByText(/zero findings/)).toHaveCount(0);
       await expect(page.getByText("No checks completed", { exact: true })).toHaveCount(0);
     });

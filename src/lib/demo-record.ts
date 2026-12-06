@@ -45,22 +45,23 @@ const credential = z.strictObject({
   excerpt: z.literal(credentialEvidence.excerpt),
 });
 
-const packageName = z.string().regex(/^(?:@[a-z0-9._~-]+\/)?[a-z0-9._~-]+$/);
-const packageVersion = z.string().regex(/^[0-9A-Za-z.+-]{1,64}$/);
+const resolvedVersion = z.string().regex(/^\d+\.\d+\.\d+$/);
+const lockfileEntry = new RegExp(`^(?:[a-z0-9._-]+/)*node_modules/${npmEvidence.package}$`);
 
+// The advisory's identity stays pinned; only the per-version lockfile evidence varies.
 const advisory = z.strictObject({
-  id: z.string().min(1).max(200),
-  package: packageName,
-  advisory: z.string().regex(/^GHSA(?:-[23456789cfghjmpqrvwx]{4}){3}$/),
-  aliases: z.array(z.string().regex(/^[A-Z0-9-]{1,64}$/)),
-  fixedVersion: packageVersion.optional(),
+  id: z.literal(npmEvidence.id),
+  package: z.literal(npmEvidence.package),
+  advisory: z.literal(npmEvidence.advisory),
+  aliases: z.tuple([z.literal(npmEvidence.alias)]),
+  fixedVersion: z.literal(npmEvidence.fixedVersion).optional(),
   resolved: z.array(z.strictObject({
-    version: packageVersion,
+    version: resolvedVersion,
     path: z.literal(npmEvidence.lockfile),
-    entry: z.string().regex(/^(?:[A-Za-z0-9._~@/-]+\/)?node_modules\/[A-Za-z0-9._~@/-]+$/).max(300),
-    workspace: z.string().regex(/^[A-Za-z0-9._~@/-]{1,200}$/).optional(),
-    dependencyChain: z.array(packageName).min(1).max(20).optional(),
-  })).min(1),
+    entry: z.string().max(200).regex(lockfileEntry),
+    workspace: z.string().max(100).regex(/^[a-z0-9._-]+(?:\/[a-z0-9._-]+)*$/).optional(),
+    dependencyChain: z.array(z.string().max(100).regex(/^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+$/)).min(2).max(20).optional(),
+  })).min(1).max(20),
 });
 
 export const scanSchema = z.strictObject({
@@ -71,7 +72,7 @@ export const scanSchema = z.strictObject({
     npmAdvisories: checkSchema(osv),
   }),
   credentials: z.array(credential).max(1),
-  advisories: z.array(advisory),
+  advisories: z.array(advisory).max(1),
 }).refine((scan) =>
   (scan.checks.committedSecrets.status === "Complete" || scan.credentials.length === 0) &&
   (scan.checks.npmAdvisories.status === "Complete" || scan.advisories.length === 0)

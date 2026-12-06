@@ -11,10 +11,10 @@ function emptyMessage(check: RecordedScan["checks"]["npmAdvisories"]) {
     : `The npm advisory check did not complete (${check.status}: ${check.reason}). This is not a zero-findings result.`;
 }
 
-function ResolvedVersion({ advisory, resolved }: { advisory: Advisory; resolved: Advisory["resolved"][number] }) {
+function ResolvedVersion({ packageName, resolved }: { packageName: string; resolved: Advisory["resolved"][number] }) {
   return (
     <li className="resolved-version">
-      <h4><code>{advisory.package}@{resolved.version}</code></h4>
+      <h4><code>{packageName}@{resolved.version}</code></h4>
       <dl className="rule">
         <div><dt>Lockfile entry</dt><dd><code>{resolved.path}</code> → <code>{resolved.entry}</code></dd></div>
         {resolved.workspace && <div><dt>Workspace</dt><dd><code>{resolved.workspace}</code></dd></div>}
@@ -28,13 +28,14 @@ function ResolvedVersion({ advisory, resolved }: { advisory: Advisory; resolved:
 
 export function AdvisoryReview({ scan }: { scan: RecordedScan }) {
   const check = scan.checks.npmAdvisories;
+  const hasAdvisories = scan.advisories.length > 0;
 
   return (
-    <div className="review-grid" aria-label="npm advisory review">
+    <div className="review-grid">
       <Frame render={<section />} aria-labelledby="advisory-findings-title">
         <FrameHeader><FrameTitle as="h2" id="advisory-findings-title">npm advisory findings</FrameTitle></FrameHeader>
         <FramePanel>
-          {scan.advisories.length === 0 ? (
+          {!hasAdvisories ? (
             <p className="panel-copy">{emptyMessage(check)}</p>
           ) : (
             <ul className="finding-list">
@@ -52,7 +53,7 @@ export function AdvisoryReview({ scan }: { scan: RecordedScan }) {
         </FramePanel>
       </Frame>
 
-      {scan.advisories.length > 0 && (
+      {hasAdvisories && (
         <Frame render={<section />} aria-labelledby="advisory-evidence-title">
           <FrameHeader><FrameTitle as="h2" id="advisory-evidence-title">Advisory evidence</FrameTitle></FrameHeader>
           <FramePanel>
@@ -71,7 +72,7 @@ export function AdvisoryReview({ scan }: { scan: RecordedScan }) {
                 <h4 className="resolved-heading">Affected resolved versions</h4>
                 <ul className="resolved-list">
                   {advisory.resolved.map((resolved) => (
-                    <ResolvedVersion key={`${resolved.entry}@${resolved.version}`} advisory={advisory} resolved={resolved} />
+                    <ResolvedVersion key={`${resolved.entry}@${resolved.version}`} packageName={advisory.package} resolved={resolved} />
                   ))}
                 </ul>
               </div>
@@ -80,7 +81,7 @@ export function AdvisoryReview({ scan }: { scan: RecordedScan }) {
         </Frame>
       )}
 
-      {scan.advisories.length > 0 && (
+      {hasAdvisories && (
         <Frame render={<section />} aria-labelledby="advisory-response-title">
           <FrameHeader><FrameTitle as="h2" id="advisory-response-title">How to respond to the advisory</FrameTitle></FrameHeader>
           <FramePanel>
