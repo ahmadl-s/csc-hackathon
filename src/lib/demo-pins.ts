@@ -4,6 +4,10 @@ export const demoRepository = `${pins.owner}/${pins.repository}`;
 export const demoRepositoryUrl = `https://github.com/${demoRepository}`;
 export const baselineHref = `/demo/${demoRepository}/${pins.baseline}`;
 
+export const comparedHref = `/demo/${demoRepository}/${pins.compared}`;
+export const compareHref = `/demo/${demoRepository}/compare`;
+export const demoPins = pins;
+
 export type DemoIdentifiers = { owner: string; repository: string; sha: string };
 
 export function demoCommitRole({ owner, repository, sha }: DemoIdentifiers) {

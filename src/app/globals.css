@@ -194,3 +194,28 @@ code, pre { font-family: var(--font-code); }
 .walkthrough-answer:hover { background: var(--accent); }
 .walkthrough-answer:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .walkthrough-code { margin-top: 0.6rem; padding: 0.7rem; overflow-x: auto; background: #142b40; color: #e5f3ff; border-radius: 0.5rem; font-size: 0.78rem; }
+
+.compare-link { margin-top: 1rem; }
+.commit-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin-top: 1.3rem; padding: 0; list-style: none; }
+.commit-card { display: grid; gap: 0.5rem; padding: 0.85rem; border: 1px solid var(--border); border-radius: 0.6rem; background: var(--card); font-size: 0.9rem; }
+.commit-card h3 { font-size: 1.05rem; font-weight: 690; }
+.comparison-section { margin-bottom: 1.6rem; }
+.diff { margin: 0; padding: 1rem; }
+.diff figcaption { margin-bottom: 0.5rem; color: var(--muted-foreground); font-size: 0.8rem; }
+.diff pre { margin: 0; padding: 0.75rem; overflow-x: auto; background: #142b40; color: #e5f3ff; border-radius: 0.5rem; font-size: 0.81rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.diff-removed { color: #ffb4b4; }
+.diff-added { color: #a8e6bd; }
+.comparison-checks, .finding-comparisons, .reason-list { display: grid; gap: 0.75rem; padding: 0; list-style: none; }
+.comparison-check { padding: 0.85rem; border: 1px solid var(--border); border-radius: 0.6rem; background: var(--card); }
+.comparison-check-head { display: flex; align-items: center; flex-wrap: wrap; gap: 0.65rem; }
+.comparison-check-head h3 { font-size: 0.95rem; font-weight: 665; margin-right: auto; }
+.comparison-check .reason-list, .comparison-check .finding-comparisons, .comparison-check .panel-copy { margin-top: 0.75rem; }
+.reason-list li { font-size: 0.85rem; color: var(--muted-foreground); }
+.finding-comparison { padding: 0.75rem; border: 1px solid var(--border); border-radius: 0.5rem; }
+.finding-comparison-head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
+.finding-comparison-head h4 { font-size: 0.95rem; font-weight: 670; }
+.finding-comparison-head code { color: var(--muted-foreground); font-size: 0.78rem; }
+.side-evidence { margin-top: 0.75rem; }
+.side-evidence h5 { margin-bottom: 0.35rem; font-size: 0.8rem; font-weight: 650; color: var(--muted-foreground); }
+.side-evidence pre { margin: 0 0 0.4rem; padding: 0.6rem; background: #142b40; color: #e5f3ff; border-radius: 0.5rem; font-size: 0.8rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 42rem) { .commit-pair { grid-template-columns: minmax(0, 1fr); } }

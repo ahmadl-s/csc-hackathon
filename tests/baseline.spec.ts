@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import pg from "pg";
+import { withRecordedRecord as withBaselineRecord } from "./recorded-record";
 import pins from "../db/fixtures/pins.json" with { type: "json" };
 
 const repository = `${pins.owner}/${pins.repository}`;
@@ -135,44 +135,6 @@ test("unknown repositories and commits are rejected and public writes are unavai
     expect((await request.fetch(apiPath, { method })).status()).toBe(405);
   }
 });
-
-async function withBaselineRecord(
-  connectionString: string,
-  change: (record: {
-    checks: Record<string, { status: string; reason?: string }>;
-    credentials: { excerpt: string }[];
-    advisories: object[];
-  }) => void,
-  verify: () => Promise<void>,
-) {
-  const client = new pg.Client({ connectionString, connectionTimeoutMillis: 10_000 });
-  try {
-    await client.connect();
-    const lock = await client.query<{ acquired: boolean }>(
-      "SELECT pg_try_advisory_lock(hashtext('recorded_demo_seed')) AS acquired",
-    );
-    if (!lock.rows[0].acquired) {
-      throw new Error("Another seed or coverage test is using this test branch.");
-    }
-    const { rows } = await client.query(
-      "SELECT record FROM recorded_demo_scans WHERE repository = $1 AND commit_sha = $2",
-      [repository, pins.baseline],
-    );
-    if (!rows[0]) throw new Error("Seed the dedicated test database before running coverage variations.");
-    const original = rows[0].record;
-    const edited = structuredClone(original);
-    change(edited);
-    const update = "UPDATE recorded_demo_scans SET record = $3 WHERE repository = $1 AND commit_sha = $2";
-    await client.query(update, [repository, pins.baseline, edited]);
-    try {
-      await verify();
-    } finally {
-      await client.query(update, [repository, pins.baseline, original]);
-    }
-  } finally {
-    await client.end();
-  }
-}
 
 test.describe("controlled coverage variations on a dedicated test database", () => {
   const testDatabase = process.env.DEMO_TEST_MIGRATION_URL;

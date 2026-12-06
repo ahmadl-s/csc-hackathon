@@ -16,12 +16,13 @@ const outcome = z.discriminatedUnion("status", [
   }),
 ]);
 
-function scannerMetadata(check: { scanner: string; version: string; coverage: string }) {
+function scannerMetadata(check: { scanner: string }) {
   return z.strictObject({
     scanner: z.literal(check.scanner),
-    version: z.literal(check.version),
+    // Version and coverage vary between scans so that a mismatch is reported as incomparable instead of rejected.
+    version: z.string().min(1).max(40),
     rulesSha256: sha256,
-    coverage: z.literal(check.coverage),
+    coverage: z.string().min(1).max(200),
   });
 }
 
@@ -78,16 +79,20 @@ export const scanSchema = z.strictObject({
   (scan.checks.npmAdvisories.status === "Complete" || scan.advisories.length === 0)
 );
 
+export const redactedDiffSchema = z.strictObject({
+  from: sha,
+  to: sha,
+  path: z.literal(credentialEvidence.path),
+  removed: z.literal(credentialEvidence.excerpt),
+  added: z.literal(credentialEvidence.fixedSource),
+});
+
 export const demoSeedSchema = z.strictObject({
   repository: z.literal(repository),
   scans: z.tuple([scanSchema, scanSchema]),
-  redactedDiff: z.strictObject({
-    from: sha,
-    to: sha,
-    path: z.literal(credentialEvidence.path),
-    removed: z.literal(credentialEvidence.excerpt),
-    added: z.literal(credentialEvidence.fixedSource),
-  }),
+  redactedDiff: redactedDiffSchema,
 });
 
 export type RecordedScan = z.infer<typeof scanSchema>;
+
+export type RedactedDiff = z.infer<typeof redactedDiffSchema>;

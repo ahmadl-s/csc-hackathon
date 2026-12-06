@@ -4,7 +4,7 @@ import { AdvisoryReview } from "@/components/advisory-review";
 import { CredentialWalkthrough } from "@/components/credential-walkthrough";
 import { Alert } from "@/components/arc/alert/alert";
 import { Badge, type BadgeTone } from "@/components/arc/badge/badge";
-import { demoRepository, demoRepositoryUrl, sourceHref } from "@/lib/demo-pins";
+import { compareHref, demoRepository, demoRepositoryUrl, sourceHref } from "@/lib/demo-pins";
 import type { RecordedScan } from "@/lib/demo-record";
 
 const outcomeTones = { Complete: "success", Skipped: "warning", Failed: "danger" } satisfies Record<string, BadgeTone>;
@@ -52,6 +52,7 @@ export function ScanReview({ scan }: { scan: RecordedScan }) {
             <dd className="commit-sha"><GitCommitHorizontal aria-hidden="true" size={18} /><code>{scan.sha}</code></dd>
           </div>
         </dl>
+        <a className="text-link compare-link" href={compareHref}>Compare Baseline with the fix commit</a>
       </header>
 
       {credential && (

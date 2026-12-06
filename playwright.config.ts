@@ -10,6 +10,8 @@ if (testDatabase && process.env.DEMO_TEST_BASE_URL) {
 
 export default defineConfig({
   testDir: "./tests",
+  // Controlled tests edit shared database records, so they must not overlap other tests.
+  workers: testDatabase ? 1 : undefined,
   use: {
     baseURL,
     ...devices["Desktop Chrome"],
